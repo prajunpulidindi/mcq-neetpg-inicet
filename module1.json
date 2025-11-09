@@ -1,0 +1,128 @@
+{
+  "module": "Module 1",
+  "title": "General Knowledge MCQs",
+  "description": "General knowledge and basic medical science questions for NEET-PG entrance exam",
+  "totalQuestions": 50,
+  "questions": [
+    {
+      "id": 1,
+      "text": "What is the normal pH of blood?",
+      "options": ["7.0 - 7.2", "7.35 - 7.45", "7.5 - 7.8", "6.5 - 7.0"],
+      "correct": 1,
+      "difficulty": "easy",
+      "topic": "Physiology"
+    },
+    {
+      "id": 2,
+      "text": "Which organ is responsible for detoxification?",
+      "options": ["Kidney", "Liver", "Heart", "Lungs"],
+      "correct": 1,
+      "difficulty": "easy",
+      "topic": "Anatomy"
+    },
+    {
+      "id": 3,
+      "text": "How many chromosomes does a human have?",
+      "options": ["23", "46", "48", "44"],
+      "correct": 1,
+      "difficulty": "easy",
+      "topic": "Genetics"
+    },
+    {
+      "id": 4,
+      "text": "What is the normal body temperature?",
+      "options": ["35.5°C", "36.5°C", "37.5°C", "38.5°C"],
+      "correct": 1,
+      "difficulty": "easy",
+      "topic": "Physiology"
+    },
+    {
+      "id": 5,
+      "text": "Which is the largest bone in human body?",
+      "options": ["Humerus", "Tibia", "Femur", "Fibula"],
+      "correct": 2,
+      "difficulty": "easy",
+      "topic": "Anatomy"
+    },
+    {
+      "id": 6,
+      "text": "What is the normal heart rate in adults at rest?",
+      "options": ["40-60 bpm", "60-100 bpm", "100-120 bpm", "120-140 bpm"],
+      "correct": 1,
+      "difficulty": "easy",
+      "topic": "Physiology"
+    },
+    {
+      "id": 7,
+      "text": "Which vitamin is synthesized in the skin?",
+      "options": ["Vitamin A", "Vitamin B12", "Vitamin D", "Vitamin E"],
+      "correct": 2,
+      "difficulty": "medium",
+      "topic": "Biochemistry"
+    },
+    {
+      "id": 8,
+      "text": "What is the main function of hemoglobin?",
+      "options": ["Oxygen transport", "Immunity", "Blood clotting", "Wound healing"],
+      "correct": 0,
+      "difficulty": "easy",
+      "topic": "Physiology"
+    },
+    {
+      "id": 9,
+      "text": "Which is the smallest bone in human body?",
+      "options": ["Malleus", "Incus", "Stapes", "Stirrup"],
+      "correct": 2,
+      "difficulty": "hard",
+      "topic": "Anatomy"
+    },
+    {
+      "id": 10,
+      "text": "What is the normal blood pressure?",
+      "options": ["100/60", "120/80", "140/90", "160/100"],
+      "correct": 1,
+      "difficulty": "easy",
+      "topic": "Physiology"
+    },
+    {
+      "id": 11,
+      "text": "How many pairs of cranial nerves are there?",
+      "options": ["10", "12", "14", "16"],
+      "correct": 1,
+      "difficulty": "medium",
+      "topic": "Anatomy"
+    },
+    {
+      "id": 12,
+      "text": "Which is the largest gland in human body?",
+      "options": ["Thyroid", "Liver", "Pancreas", "Salivary"],
+      "correct": 1,
+      "difficulty": "medium",
+      "topic": "Anatomy"
+    },
+    {
+      "id": 13,
+      "text": "What is the pH of stomach acid?",
+      "options": ["1-2", "2-3", "3-4", "4-5"],
+      "correct": 0,
+      "difficulty": "medium",
+      "topic": "Physiology"
+    },
+    {
+      "id": 14,
+      "text": "Which hormone is produced by pancreas?",
+      "options": ["Insulin", "Thyroid", "Cortisol", "Adrenaline"],
+      "correct": 0,
+      "difficulty": "easy",
+      "topic": "Physiology"
+    },
+    {
+      "id": 15,
+      "text": "How many valves are there in heart?",
+      "options": ["2", "3", "4", "5"],
+      "correct": 2,
+      "difficulty": "medium",
+      "topic": "Anatomy"
+    }
+  ]
+}

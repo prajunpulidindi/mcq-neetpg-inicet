@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEET-PG & INICET MCQ Platform</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 NEET-PG & INICET MCQ Platform</h1>
+            <p>Interactive Learning & Performance Tracking</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('settings')">⚙️ Settings</button>
+            <button class="tab-btn" onclick="switchTab('quiz')">📝 Quiz</button>
+            <button class="tab-btn" onclick="switchTab('manage')">🔧 Manage Questions</button>
+            <button class="tab-btn" onclick="switchTab('analytics')">📊 Analytics</button>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content active">
+            <h2>Your Profile</h2>
+            <div class="form-group">
+                <label>Your Name:</label>
+                <input type="text" id="userName" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="userEmail" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label>Study Goal:</label>
+                <input type="text" id="studyGoal" placeholder="e.g., NEET-PG 2025">
+            </div>
+            <button onclick="saveSettings()">💾 Save Settings</button>
+            
+            <hr style="margin: 30px 0;">
+            
+            <h2>Data Management</h2>
+            <div class="button-group">
+                <button onclick="exportData()">📥 Export Data (JSON)</button>
+                <button class="secondary-btn" onclick="importData()">📤 Import Data</button>
+                <button class="secondary-btn" onclick="clearAllData()" style="background: #f44336;">🗑️ Clear All Data</button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quiz" class="tab-content">
+            <div id="quizContent"></div>
+        </div>
+
+        <!-- Manage Questions Tab -->
+        <div id="manage" class="tab-content">
+            <h2>Add New Question</h2>
+            <div class="form-group">
+                <label>Question:</label>
+                <textarea id="newQuestion" rows="3" placeholder="Enter your question"></textarea>
+            </div>
+            <div id="optionsContainer"></div>
+            <button onclick="addMoreOption()">+ Add Option</button>
+            <button onclick="saveQuestion()" style="margin-top: 20px;">✅ Save Question</button>
+
+            <hr style="margin: 30px 0;">
+
+            <h2>Your Questions</h2>
+            <div id="questionsList"></div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <h2>📊 Performance Analytics</h2>
+            
+            <div class="range-filter">
+                <button class="range-btn active" onclick="updateAnalytics('7')">Last 7 Days</button>
+                <button class="range-btn" onclick="updateAnalytics('30')">Last 30 Days</button>
+                <button class="range-btn" onclick="updateAnalytics('all')">All Time</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <h3>Total Tests</h3>
+                    <div class="value" id="totalTests">0</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Average Score</h3>
+                    <div class="value" id="avgScore">0%</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Best Score</h3>
+                    <div class="value" id="bestScore">0%</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Total Questions</h3>
+                    <div class="value" id="totalQuestions">0</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px;">Performance Trend</h3>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px;">Recent Test Results</h3>
+            <div id="recentResults"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

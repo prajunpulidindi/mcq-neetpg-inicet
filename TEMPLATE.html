@@ -1,0 +1,411 @@
+<!-- TEMPLATE: Copy this file and customize for each new subject -->
+<!-- Replace: [SUBJECT_NAME], [SUBJECT_ICON], [QUESTIONS_DATA] with your content -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[SUBJECT_NAME] MCQ - NEET-PG & INICET</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>[SUBJECT_ICON] [SUBJECT_NAME] MCQs</h1>
+            <p>Practice questions for [SUBJECT_NAME]</p>
+            <a href="../dashboard.html" class="btn-back">← Back to Subjects</a>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('settings')">⚙️ Settings</button>
+            <button class="tab-btn" onclick="switchTab('quiz')">📝 Quiz</button>
+            <button class="tab-btn" onclick="switchTab('manage')">🔧 Manage Questions</button>
+            <button class="tab-btn" onclick="switchTab('analytics')">📊 Analytics</button>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content active">
+            <h2>Your Profile</h2>
+            <div class="form-group">
+                <label>Your Name:</label>
+                <input type="text" id="userName" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="userEmail" placeholder="Enter your email">
+            </div>
+            <button onclick="saveSettings()">💾 Save Settings</button>
+            
+            <hr style="margin: 30px 0;">
+            
+            <h2>Data Management</h2>
+            <div class="button-group">
+                <button onclick="exportData()">📥 Export Data (JSON)</button>
+                <button class="secondary-btn" onclick="importData()">📤 Import Data</button>
+                <button class="secondary-btn" onclick="clearAllData()" style="background: #f44336;">🗑️ Clear All Data</button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quiz" class="tab-content">
+            <div id="quizContent"></div>
+        </div>
+
+        <!-- Manage Questions Tab -->
+        <div id="manage" class="tab-content">
+            <h2>Add New Question</h2>
+            <div class="form-group">
+                <label>Question:</label>
+                <textarea id="newQuestion" rows="3" placeholder="Enter your question"></textarea>
+            </div>
+            <div id="optionsContainer"></div>
+            <button onclick="addMoreOption()">+ Add Option</button>
+            <button onclick="saveQuestion()" style="margin-top: 20px;">✅ Save Question</button>
+
+            <hr style="margin: 30px 0;">
+
+            <h2>Questions List</h2>
+            <div id="questionsList"></div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <h2>📊 Performance Analytics</h2>
+            
+            <div class="range-filter">
+                <button class="range-btn active" onclick="updateAnalytics('7')">Last 7 Days</button>
+                <button class="range-btn" onclick="updateAnalytics('30')">Last 30 Days</button>
+                <button class="range-btn" onclick="updateAnalytics('all')">All Time</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <h3>Total Tests</h3>
+                    <div class="value" id="totalTests">0</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Average Score</h3>
+                    <div class="value" id="avgScore">0%</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Best Score</h3>
+                    <div class="value" id="bestScore">0%</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Total Questions</h3>
+                    <div class="value" id="totalQuestions">0</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px;">Performance Trend</h3>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 20px;">Recent Test Results</h3>
+            <div id="recentResults"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Subject-specific questions data
+        const SUBJECT_QUESTIONS = [
+            {
+                id: 1,
+                text: "Sample question 1 for [SUBJECT_NAME]?",
+                options: ["Option A", "Option B", "Option C", "Option D"],
+                correct: 0  // Index of correct answer
+            },
+            {
+                id: 2,
+                text: "Sample question 2 for [SUBJECT_NAME]?",
+                options: ["Option A", "Option B", "Option C", "Option D"],
+                correct: 1
+            }
+            // Add more questions here
+        ];
+
+        // Subject name for localStorage keys
+        const SUBJECT_NAME = '[SUBJECT_NAME]';
+
+        // Initialize application
+        function initApp() {
+            loadSettings();
+            loadQuestions();
+            displayQuestions();
+            updateAnalytics('7');
+        }
+
+        // Settings Management
+        function saveSettings() {
+            const settings = {
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                subject: SUBJECT_NAME
+            };
+            localStorage.setItem(`${SUBJECT_NAME}_settings`, JSON.stringify(settings));
+            alert('✅ Settings saved!');
+        }
+
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_settings`) || '{}');
+            document.getElementById('userName').value = settings.name || '';
+            document.getElementById('userEmail').value = settings.email || '';
+        }
+
+        // Questions Management
+        function loadQuestions() {
+            const stored = localStorage.getItem(`${SUBJECT_NAME}_questions`);
+            if (!stored) {
+                localStorage.setItem(`${SUBJECT_NAME}_questions`, JSON.stringify(SUBJECT_QUESTIONS));
+            }
+        }
+
+        function displayQuestions() {
+            const questions = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_questions`) || '[]');
+            const list = document.getElementById('questionsList');
+            
+            if (questions.length === 0) {
+                list.innerHTML = '<div class="empty-state">No questions added yet.</div>';
+                return;
+            }
+
+            list.innerHTML = questions.map((q, idx) => `
+                <div class="question-item">
+                    <strong>${idx + 1}. ${q.text}</strong>
+                    <button class="delete-btn" onclick="deleteQuestion(${q.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function addMoreOption() {
+            const container = document.getElementById('optionsContainer');
+            const optionCount = container.children.length;
+            const newOption = document.createElement('div');
+            newOption.className = 'form-group';
+            newOption.innerHTML = `
+                <label>Option ${optionCount + 1}:</label>
+                <input type="text" class="option-input" placeholder="Enter option">
+            `;
+            container.appendChild(newOption);
+        }
+
+        function saveQuestion() {
+            const questionText = document.getElementById('newQuestion').value;
+            const optionInputs = document.querySelectorAll('.option-input');
+            const options = Array.from(optionInputs).map(input => input.value).filter(v => v);
+
+            if (!questionText || options.length < 2) {
+                alert('Please enter a question and at least 2 options!');
+                return;
+            }
+
+            const questions = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_questions`) || '[]');
+            const newQuestion = {
+                id: Date.now(),
+                text: questionText,
+                options: options,
+                correct: 0
+            };
+
+            questions.push(newQuestion);
+            localStorage.setItem(`${SUBJECT_NAME}_questions`, JSON.stringify(questions));
+            
+            document.getElementById('newQuestion').value = '';
+            document.getElementById('optionsContainer').innerHTML = '';
+            displayQuestions();
+            alert('✅ Question added successfully!');
+        }
+
+        function deleteQuestion(id) {
+            if (confirm('Delete this question?')) {
+                let questions = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_questions`) || '[]');
+                questions = questions.filter(q => q.id !== id);
+                localStorage.setItem(`${SUBJECT_NAME}_questions`, JSON.stringify(questions));
+                displayQuestions();
+            }
+        }
+
+        // Quiz Logic (Keep same as main app.js)
+        function startQuiz() {
+            const questions = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_questions`) || '[]');
+            if (questions.length === 0) {
+                alert('Please add questions first!');
+                return;
+            }
+
+            const quizContent = document.getElementById('quizContent');
+            const currentQuestion = Math.floor(Math.random() * questions.length);
+            const q = questions[currentQuestion];
+            let selectedAnswer = null;
+            const timeLimit = 60;
+            let timeLeft = timeLimit;
+
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                const timerDiv = document.getElementById('timer');
+                if (timerDiv) {
+                    timerDiv.textContent = timeLeft;
+                    if (timeLeft <= 10) timerDiv.classList.add('danger');
+                    else if (timeLeft <= 20) timerDiv.classList.add('warning');
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Time\'s up!');
+                    startQuiz();
+                }
+            }, 1000);
+
+            quizContent.innerHTML = `
+                <div class="question-card">
+                    <h3>Question ${currentQuestion + 1}</h3>
+                    <div id="timer" class="timer">${timeLeft}</div>
+                    <h2>${q.text}</h2>
+                    <div class="options">
+                        ${q.options.map((opt, idx) => `
+                            <div class="option" onclick="selectOption(${idx}, this)">
+                                ${String.fromCharCode(65 + idx)}. ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button onclick="submitAnswer(${q.id}, ${currentQuestion})">Submit</button>
+                </div>
+            `;
+
+            window.selectOption = function(idx, element) {
+                clearInterval(timerInterval);
+                selectedAnswer = idx;
+                document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                element.classList.add('selected');
+            };
+
+            window.submitAnswer = function(qId, qIndex) {
+                clearInterval(timerInterval);
+                const q = questions.find(qu => qu.id === qId);
+                if (selectedAnswer === null) {
+                    alert('Select an answer!');
+                    return;
+                }
+                const correct = selectedAnswer === q.correct;
+                const score = correct ? 100 : 0;
+                saveTestResult({
+                    questionId: qId,
+                    correct: correct,
+                    score: score,
+                    timestamp: new Date().toISOString()
+                });
+                showFeedback(q, selectedAnswer, correct, () => startQuiz());
+            };
+        }
+
+        function showFeedback(question, selectedIdx, correct, callback) {
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML = `
+                <div class="question-card ${correct ? 'answered' : 'answered-wrong'}">
+                    <h3>${correct ? '✅ Correct!' : '❌ Wrong!'}</h3>
+                    <p><strong>Your Answer:</strong> ${question.options[selectedIdx]}</p>
+                    <p><strong>Correct Answer:</strong> ${question.options[question.correct]}</p>
+                    <button onclick="nextQuestion()">Next</button>
+                </div>
+            `;
+            window.nextQuestion = callback;
+        }
+
+        function saveTestResult(result) {
+            let results = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_results`) || '[]');
+            results.push(result);
+            localStorage.setItem(`${SUBJECT_NAME}_results`, JSON.stringify(results));
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            if (tabName === 'quiz') startQuiz();
+        }
+
+        // Analytics
+        function updateAnalytics(range) {
+            const results = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_results`) || '[]');
+            const questions = JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_questions`) || '[]');
+            
+            let filteredResults = results;
+            if (range !== 'all') {
+                const days = parseInt(range);
+                const cutoffDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+                filteredResults = results.filter(r => new Date(r.timestamp) >= cutoffDate);
+            }
+
+            const totalTests = filteredResults.length;
+            const avgScore = totalTests > 0 ? Math.round(filteredResults.reduce((sum, r) => sum + r.score, 0) / totalTests) : 0;
+
+            document.getElementById('totalTests').textContent = totalTests;
+            document.getElementById('avgScore').textContent = avgScore + '%';
+            document.getElementById('bestScore').textContent = totalTests > 0 ? Math.max(...filteredResults.map(r => r.score)) : 0;
+            document.getElementById('totalQuestions').textContent = questions.length;
+
+            // Update active button
+            document.querySelectorAll('.range-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Export/Import
+        function exportData() {
+            const data = {
+                subject: SUBJECT_NAME,
+                settings: JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_settings`) || '{}'),
+                questions: JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_questions`) || '[]'),
+                results: JSON.parse(localStorage.getItem(`${SUBJECT_NAME}_results`) || '[]'),
+                exportDate: new Date().toISOString()
+            };
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${SUBJECT_NAME}-data.json`;
+            link.click();
+        }
+
+        function importData() {
+            document.getElementById('importFile').click();
+        }
+
+        function handleImport(event) {
+            const file = event.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    localStorage.setItem(`${SUBJECT_NAME}_settings`, JSON.stringify(data.settings || {}));
+                    localStorage.setItem(`${SUBJECT_NAME}_questions`, JSON.stringify(data.questions || []));
+                    localStorage.setItem(`${SUBJECT_NAME}_results`, JSON.stringify(data.results || []));
+                    alert('✅ Data imported!');
+                    location.reload();
+                } catch (err) {
+                    alert('❌ Error: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('Delete all data?')) {
+                localStorage.removeItem(`${SUBJECT_NAME}_settings`);
+                localStorage.removeItem(`${SUBJECT_NAME}_questions`);
+                localStorage.removeItem(`${SUBJECT_NAME}_results`);
+                alert('✅ Data cleared!');
+                location.reload();
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>

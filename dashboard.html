@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Platform - Subject Dashboard</title>
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 NEET-PG & INICET MCQ Platform</h1>
+            <p>Choose Your Subject to Practice</p>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="searchSubject" placeholder="Search subjects..." class="search-box">
+            <button onclick="addNewSubject()" class="btn-add">+ Add New Subject</button>
+        </div>
+
+        <div class="subjects-grid" id="subjectsGrid">
+            <!-- Subject cards will be loaded here -->
+        </div>
+
+        <!-- Add New Subject Modal -->
+        <div id="addSubjectModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2>Add New Subject MCQ</h2>
+                
+                <div class="form-group">
+                    <label>Subject Name:</label>
+                    <input type="text" id="subjectName" placeholder="e.g., Anatomy, Biochemistry">
+                </div>
+
+                <div class="form-group">
+                    <label>Description:</label>
+                    <textarea id="subjectDescription" placeholder="Brief description..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Icon Emoji:</label>
+                    <input type="text" id="subjectIcon" placeholder="e.g., 🔬" value="📖">
+                </div>
+
+                <div class="form-group">
+                    <label>File Name (without .html):</label>
+                    <input type="text" id="fileName" placeholder="e.g., anatomy-mcq (will create anatomy-mcq.html)">
+                </div>
+
+                <div class="form-group">
+                    <label>Number of Questions:</label>
+                    <input type="number" id="questionCount" placeholder="e.g., 50" value="50">
+                </div>
+
+                <button onclick="createNewSubject()" class="btn-create">Create Subject MCQ</button>
+            </div>
+        </div>
+
+        <!-- Subject Details Modal -->
+        <div id="subjectModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeSubjectModal()">&times;</span>
+                <div id="subjectDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

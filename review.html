@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review & Bookmarks - NEET-PG & INICET</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .review-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .review-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .review-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .review-tab-btn {
+            padding: 12px 30px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .review-tab-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .review-content {
+            display: none;
+        }
+
+        .review-content.active {
+            display: block;
+        }
+
+        .bookmark-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .bookmark-card:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .bookmark-question {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .bookmark-options {
+            margin: 15px 0;
+        }
+
+        .bookmark-option {
+            padding: 8px;
+            margin: 5px 0;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border-left: 3px solid #ddd;
+        }
+
+        .bookmark-option.correct {
+            border-left-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .bookmark-option.incorrect {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .bookmark-notes {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .bookmark-notes-label {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .bookmark-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .bookmark-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.2s ease;
+        }
+
+        .bookmark-btn-edit {
+            background: #667eea;
+            color: white;
+        }
+
+        .bookmark-btn-edit:hover {
+            background: #555dcf;
+        }
+
+        .bookmark-btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .bookmark-btn-delete:hover {
+            background: #d32f2f;
+        }
+
+        .review-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .review-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+        }
+
+        .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-height: 100px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .modal-btn-save {
+            background: #667eea;
+            color: white;
+        }
+
+        .modal-btn-cancel {
+            background: #ddd;
+            color: #333;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        @media (max-width: 600px) {
+            .review-header h1 {
+                font-size: 1.5em;
+            }
+
+            .review-tabs {
+                flex-direction: column;
+            }
+
+            .review-tab-btn {
+                width: 100%;
+            }
+
+            .bookmark-card {
+                padding: 15px;
+            }
+
+            .bookmark-actions {
+                flex-direction: column;
+            }
+
+            .bookmark-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="review-container">
+        <div class="review-header">
+            <h1>📚 Review & Bookmarks</h1>
+            <p>Manage your bookmarked questions and review progress</p>
+        </div>
+
+        <div class="review-tabs">
+            <button class="review-tab-btn active" onclick="switchReviewTab('bookmarks')">📍 Bookmarks</button>
+            <button class="review-tab-btn" onclick="switchReviewTab('review')">📋 Review Items</button>
+            <button class="review-tab-btn" onclick="switchReviewTab('statistics')">📊 Statistics</button>
+        </div>
+
+        <!-- Bookmarks Tab -->
+        <div id="bookmarks" class="review-content active">
+            <div class="review-filters">
+                <button class="filter-btn active" onclick="filterBookmarks('all')">All</button>
+                <button class="filter-btn" onclick="filterBookmarks('easy')">Easy</button>
+                <button class="filter-btn" onclick="filterBookmarks('medium')">Medium</button>
+                <button class="filter-btn" onclick="filterBookmarks('hard')">Hard</button>
+            </div>
+
+            <div class="review-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Bookmarks</div>
+                    <div class="stat-value" id="totalBookmarks">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">With Notes</div>
+                    <div class="stat-value" id="bookmarksWithNotes">0</div>
+                </div>
+            </div>
+
+            <div id="bookmarksList"></div>
+        </div>
+
+        <!-- Review Items Tab -->
+        <div id="review" class="review-content">
+            <div class="review-filters">
+                <button class="filter-btn active" onclick="filterReview('all')">All</button>
+                <button class="filter-btn" onclick="filterReview('incorrect')">Incorrect</button>
+                <button class="filter-btn" onclick="filterReview('flagged')">Flagged</button>
+            </div>
+
+            <div class="review-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Reviews</div>
+                    <div class="stat-value" id="totalReviews">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Incorrect</div>
+                    <div class="stat-value" id="incorrectCount">0</div>
+                </div>
+            </div>
+
+            <div id="reviewList"></div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div id="statistics" class="review-content">
+            <div class="review-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Accuracy Rate</div>
+                    <div class="stat-value" id="accuracyRate">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg. Time/Question</div>
+                    <div class="stat-value" id="avgTime">0s</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Most Bookmarked Topic</div>
+                    <div class="stat-value" id="topTopic">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Weak Areas</div>
+                    <div class="stat-value" id="weakAreas">-</div>
+                </div>
+            </div>
+
+            <div id="statisticsDetails"></div>
+        </div>
+    </div>
+
+    <!-- Edit Notes Modal -->
+    <div id="notesModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeNotesModal()">&times;</span>
+            <h2>Edit Notes</h2>
+            <textarea id="notesTextarea" placeholder="Add your notes here..."></textarea>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-save" onclick="saveNotes()">Save Notes</button>
+                <button class="modal-btn modal-btn-cancel" onclick="closeNotesModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/bookmarks.js"></script>
+    <script>
+        // Review page functionality
+        let currentFilter = 'all';
+        let editingBookmarkId = null;
+
+        function switchReviewTab(tabName) {
+            document.querySelectorAll('.review-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'bookmarks') loadBookmarks();
+            else if (tabName === 'review') loadReviewItems();
+            else if (tabName === 'statistics') loadStatistics();
+        }
+
+        function loadBookmarks() {
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            const list = document.getElementById('bookmarksList');
+            
+            document.getElementById('totalBookmarks').textContent = bookmarks.length;
+            document.getElementById('bookmarksWithNotes').textContent = 
+                bookmarks.filter(b => b.notes && b.notes.trim()).length;
+
+            if (bookmarks.length === 0) {
+                list.innerHTML = '<div class="empty-message">No bookmarks yet. Bookmark questions to review later!</div>';
+                return;
+            }
+
+            list.innerHTML = bookmarks.map(bookmark => `
+                <div class="bookmark-card">
+                    <div class="bookmark-question">${bookmark.questionText}</div>
+                    ${bookmark.notes ? `
+                        <div class="bookmark-notes">
+                            <div class="bookmark-notes-label">📝 Notes:</div>
+                            ${bookmark.notes}
+                        </div>
+                    ` : ''}
+                    <div class="bookmark-actions">
+                        <button class="bookmark-btn bookmark-btn-edit" onclick="editNotes(${bookmark.id}, '${bookmark.questionText}')">
+                            Edit Notes
+                        </button>
+                        <button class="bookmark-btn bookmark-btn-delete" onclick="deleteBookmark(${bookmark.id})">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadReviewItems() {
+            const results = JSON.parse(localStorage.getItem('testResults') || '[]');
+            const list = document.getElementById('reviewList');
+            
+            const incorrectResults = results.filter(r => !r.correct);
+            document.getElementById('totalReviews').textContent = results.length;
+            document.getElementById('incorrectCount').textContent = incorrectResults.length;
+
+            if (results.length === 0) {
+                list.innerHTML = '<div class="empty-message">No test results yet. Start a quiz to see review items!</div>';
+                return;
+            }
+
+            list.innerHTML = results.slice(-20).reverse().map((result, idx) => `
+                <div class="bookmark-card">
+                    <div class="bookmark-question">Question ${idx + 1}</div>
+                    <div class="bookmark-option ${result.correct ? 'correct' : 'incorrect'}">
+                        ${result.correct ? '✅ Correct' : '❌ Incorrect'} - Score: ${result.score}%
+                    </div>
+                    <div style="margin-top: 10px; color: #999; font-size: 0.9em;">
+                        ${new Date(result.timestamp).toLocaleDateString()} ${new Date(result.timestamp).toLocaleTimeString()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadStatistics() {
+            const results = JSON.parse(localStorage.getItem('testResults') || '[]');
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            
+            if (results.length === 0) {
+                document.getElementById('statisticsDetails').innerHTML = 
+                    '<div class="empty-message">No statistics available yet. Complete some quizzes!</div>';
+                return;
+            }
+
+            const correct = results.filter(r => r.correct).length;
+            const accuracy = Math.round((correct / results.length) * 100);
+            const avgTime = Math.round(results.reduce((sum, r) => sum + (r.time_taken || 0), 0) / results.length);
+
+            document.getElementById('accuracyRate').textContent = accuracy + '%';
+            document.getElementById('avgTime').textContent = avgTime + 's';
+            document.getElementById('topTopic').textContent = bookmarks.length > 0 ? 'Active' : 'None';
+            document.getElementById('weakAreas').textContent = accuracy < 50 ? 'Multiple' : accuracy < 75 ? 'Some' : 'Few';
+        }
+
+        function filterBookmarks(filter) {
+            document.querySelectorAll('#bookmarks .filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            currentFilter = filter;
+            loadBookmarks();
+        }
+
+        function filterReview(filter) {
+            document.querySelectorAll('#review .filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            currentFilter = filter;
+            loadReviewItems();
+        }
+
+        function editNotes(bookmarkId, questionText) {
+            editingBookmarkId = bookmarkId;
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            const bookmark = bookmarks.find(b => b.id === bookmarkId);
+            
+            document.getElementById('notesTextarea').value = bookmark?.notes || '';
+            document.getElementById('notesModal').style.display = 'block';
+        }
+
+        function saveNotes() {
+            const notes = document.getElementById('notesTextarea').value;
+            const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            const bookmark = bookmarks.find(b => b.id === editingBookmarkId);
+            
+            if (bookmark) {
+                bookmark.notes = notes;
+                localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+                loadBookmarks();
+                closeNotesModal();
+            }
+        }
+
+        function closeNotesModal() {
+            document.getElementById('notesModal').style.display = 'none';
+            editingBookmarkId = null;
+        }
+
+        function deleteBookmark(bookmarkId) {
+            if (confirm('Delete this bookmark?')) {
+                let bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+                bookmarks = bookmarks.filter(b => b.id !== bookmarkId);
+                localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+                loadBookmarks();
+            }
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('notesModal');
+            if (event.target === modal) modal.style.display = 'none';
+        };
+
+        // Initialize
+        loadBookmarks();
+    </script>
+</body>
+</html>
